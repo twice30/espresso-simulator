@@ -80,7 +80,23 @@ details .body ul{margin:.3rem 0;padding-left:1.2rem}
 .set-grid{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:13px;color:var(--text-secondary);margin:.5rem 0}
 .set-grid .h{font-size:12px;color:var(--text-muted)}
 .set-actions{display:flex;gap:8px;margin-top:.75rem}
-@media (max-width:480px){.row{grid-template-columns:100px minmax(0,1fr) 84px;gap:8px}.set-grid{grid-template-columns:90px repeat(3,minmax(0,1fr));gap:6px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){
+  input[type=range]{height:32px}
+  input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-10px}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px}
+  input[type=range]{--a:calc(13px + (100% - 26px) * var(--lo));--b:calc(13px + (100% - 26px) * var(--hi))}
+  .iconbtn{width:40px;height:40px}
+  .langs button{padding:5px}
+  .row{margin-bottom:6px}
+  details>summary{padding:.9rem 1rem}
+  .uneven label.chk input{width:20px;height:20px;margin-top:2px}
+}
+@media (max-width:480px){
+  select,input[type=number],button{font-size:16px}
+  dialog{max-height:90vh;max-height:90dvh;padding:1rem}
+  main{padding:1rem .85rem 2rem}
+  h1{font-size:20px}.row{grid-template-columns:100px minmax(0,1fr) 84px;gap:8px}.set-grid{grid-template-columns:90px repeat(3,minmax(0,1fr));gap:6px}}
 </style>
 </head>
 <body>
@@ -410,7 +426,10 @@ const zone={id:'zone',beforeDatasetsDraw(ch){
   ctx.fillRect(x1,y1,x2-x1,y2-y1);ctx.strokeRect(x1,y1,x2-x1,y2-y1);
   ctx.fillStyle=ink2;ctx.font='11px sans-serif';ctx.textAlign='center';
   const xl=(x.min+ZN.eyLo)/2,xr=(x.max+ZN.eyHi)/2,yt=(y.max+ZN.tdsHi)/2,yb=(y.min+ZN.tdsLo)/2;
-  [[xl,yt,t('z_us')],[xr,yt,t('z_os')],[xl,yb,t('z_uw')],[xr,yb,t('z_ow')]].forEach(([a,b,s])=>ctx.fillText(s,x.getPixelForValue(a),y.getPixelForValue(b)));
+  [[xl,yt,t('z_us')],[xr,yt,t('z_os')],[xl,yb,t('z_uw')],[xr,yb,t('z_ow')]].forEach(([a,b,str])=>{
+    const parts=str.split(' + '),X=x.getPixelForValue(a),Y=y.getPixelForValue(b);
+    ctx.fillText(parts[0],X,Y-5);if(parts[1])ctx.fillText('+ '+parts[1],X,Y+9);
+  });
   ctx.restore();}};
 
 function calc(){
@@ -504,7 +523,7 @@ function loadStats(){
     .then(j=>{if(j&&j.count!==undefined){$(id).textContent=String(j.count);$('stats').hidden=false;}})
     .catch(e=>console.warn('Visitor stats unavailable ('+(q||'all time')+'):',e&&e.message||e));
   show('st-month','?start='+first);
-  show('st-all','');
+  show('st-all','?start=2020-01-01');
 }
 try{const l=localStorage.getItem(LKEY);if(l==='ro'||l==='en')LANG=l;}catch(e){}
 load();applyStatic();buildSliders();applyExtras();buildSettings();upd();loadStats();
