@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator extracție espresso</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#ffffff; --bg-neutral:#f1f1ef; --text-primary:#1a1a1a; --text-secondary:#666666; --text-muted:#878787;
+  --border:rgba(11,11,11,.12); --text-success:#0b7a2a; --text-warning:#a15c00; --grid:#e7e7e7; --accent:#257de0;
+  --radius:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#191919; --bg-neutral:#262626; --text-primary:#efefef; --text-secondary:#9c9c9c; --text-muted:#878787;
+    --border:rgba(255,255,255,.14); --text-success:#0aac23; --text-warning:#f2a600; --grid:#303030; --accent:#338ced; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:1.25rem 1rem 2.5rem}
+h1{font-size:22px;font-weight:500;margin:0 0 .25rem}
+.sub{font-size:14px;color:var(--text-secondary);margin:0 0 1.25rem}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr) 100px;align-items:center;gap:12px;margin:0 0 10px}
+.row label{font-size:14px;color:var(--text-secondary)}
+.row span{font-size:14px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:inherit;font-size:14px;padding:6px 8px;border-radius:var(--radius);border:.5px solid var(--border);background:var(--bg);color:var(--text-primary);width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:1.25rem 0}
+.mc{background:var(--bg-neutral);border-radius:var(--radius);padding:.8rem 1rem}
+.mc p{margin:0}
+.lbl{font-size:13px;color:var(--text-secondary)}
+.val{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--text-muted)}
+.chart{position:relative;width:100%;height:320px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0 1.25rem;font-size:12px;color:var(--text-secondary)}
+.legend span{display:flex;align-items:center;gap:4px}
+.bar{height:8px;border-radius:4px;background:var(--bg-neutral);overflow:hidden}
+.bar div{height:100%;border-radius:4px}
+#taste{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:13px;color:var(--text-secondary)}
+@media (max-width:480px){.row{grid-template-columns:100px minmax(0,1fr) 84px;gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Simulator extracție espresso</h1>
+<p class="sub">Notezi parametrii shotului și vezi unde cade pe diagrama de extracție, ca să știi la ce gust să te aștepți.</p>
+
+<div class="row"><label for="t">Temperatură</label><input type="range" id="t" min="86" max="96" step="1" value="93"><span id="t-o"></span></div>
+<div class="row"><label for="s">Timp total</label><input type="range" id="s" min="8" max="50" step="1" value="28"><span id="s-o"></span></div>
+<div class="row"><label for="d">Doză</label><input type="range" id="d" min="8" max="22" step="0.5" value="18"><span id="d-o"></span></div>
+<div class="row"><label for="o">Cafea în ceașcă</label><input type="range" id="o" min="12" max="70" step="1" value="36"><span id="o-o"></span></div>
+<div class="row"><label for="g">Măcinare</label><input type="range" id="g" min="1" max="30" step="1" value="15"><span id="g-o"></span></div>
+<div class="row"><label for="r">Prăjire</label><input type="range" id="r" min="1" max="5" step="1" value="3"><span id="r-o"></span></div>
+<div class="row"><label for="b">Boabe</label><select id="b"><option value="1.2">100% arabica</option><option value="1.6">Blend 70/30</option><option value="2.2">100% robusta</option></select><span id="b-o"></span></div>
+
+<div class="cards">
+<div class="mc"><p class="lbl">Randament (EY)</p><p class="val" id="ey"></p></div>
+<div class="mc"><p class="lbl">TDS</p><p class="val" id="tds"></p></div>
+<div class="mc"><p class="lbl">Raport</p><p class="val" id="rat"></p><p class="small" id="rat2"></p></div>
+<div class="mc"><p class="lbl">Cafeină</p><p class="val" id="caf"></p><p class="small" id="caf2"></p></div>
+</div>
+<div class="mc" style="margin:0 0 1rem"><p class="lbl">Verdict</p><p style="font-size:16px;font-weight:500;margin-top:4px" id="vd"></p><p class="lbl" style="margin-top:4px" id="tip"></p></div>
+
+<div class="chart"><canvas id="c" role="img" aria-label="Diagramă TDS față de randamentul extracției, cu zona ideală 18-22% EY și 8-12% TDS și punctul shotului curent">Punctul curent se mută în funcție de parametri.</canvas></div>
+<div class="legend">
+<span><i style="width:10px;height:10px;border-radius:2px;background:#00b894;opacity:.5;display:inline-block"></i>Zona ideală</span>
+<span><i style="width:10px;height:10px;border-radius:50%;background:#f47230;display:inline-block"></i>Shotul tău</span>
+<span><i style="width:14px;border-top:1.5px dashed #878787;display:inline-block"></i>Linia raportului</span>
+</div>
+<div id="taste"></div>
+<p class="small" style="margin-top:1rem">Model simplificat, cu valori orientative. Timpul e cel total, cu pre-infuzie inclusă. La măcinare, 1 e cel mai fin și 30 cel mai grosier (scară generică, adaptează-o la râșnița ta).</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+const grid=css('--grid'), ink2=css('--text-secondary');
+const roastN=['foarte light','light','mediu','mediu-dark','dark'];
+const grindN=g=>g<=8?'fin':g<=20?'mediu':'grosier';
+let chart;
+const zone={id:'zone',beforeDatasetsDraw(ch){const{ctx,scales:{x,y}}=ch;ctx.save();ctx.fillStyle='rgba(0,184,148,0.15)';ctx.strokeStyle='rgba(0,184,148,0.6)';const x1=x.getPixelForValue(18),x2=x.getPixelForValue(22),y1=y.getPixelForValue(12),y2=y.getPixelForValue(8);ctx.fillRect(x1,y1,x2-x1,y2-y1);ctx.strokeRect(x1,y1,x2-x1,y2-y1);ctx.fillStyle=ink2;ctx.font='11px sans-serif';[[14.5,15.5,'Subextras + tare'],[24,15.5,'Supraextras + tare'],[14.5,5,'Subextras + slab'],[24,5,'Supraextras + slab']].forEach(([a,b,t])=>{ctx.textAlign='center';ctx.fillText(t,x.getPixelForValue(a),y.getPixelForValue(b))});ctx.restore();}};
+function calc(){
+const T=+$('t').value,S=+$('s').value,D=+$('d').value,O=+$('o').value,G=+$('g').value,R=+$('r').value,B=+$('b').value;
+const Q=O/D;
+let ey=20+(T-93)*0.55+(S-28)*0.2+(15-G)*0.28+(R-3)*0.9-(D-18)*0.3+(Math.max(1,Math.min(4,Q))-2)*2.2;
+ey=Math.max(10,Math.min(28,ey));
+const tds=ey*D/O;
+const frac=Math.max(0.55,Math.min(0.92,0.62+(ey-14)*0.022+(S-28)*0.004));
+const caf=D*1000*(B/100)*(1-(R-3)*0.02)*frac;
+return{T,S,D,O,G,R,Q,B,ey,tds,caf,frac};
+}
+function upd(){
+const v=calc();
+$('t-o').textContent=v.T+' °C';$('s-o').textContent=v.S+' s';$('d-o').textContent=v.D.toFixed(1)+' g';$('o-o').textContent=v.O+' g';
+$('g-o').textContent=v.G+' '+grindN(v.G);$('r-o').textContent=roastN[v.R-1];
+$('b-o').textContent=v.B.toFixed(1)+'% caf.';
+$('ey').textContent=v.ey.toFixed(1)+' %';$('tds').textContent=v.tds.toFixed(1)+' %';
+$('rat').textContent='1:'+v.Q.toFixed(1);
+$('rat2').textContent=v.Q<1.5?'ristretto':v.Q<=2.5?'espresso normal':v.Q<=3.5?'lungo scurt':'lungo';
+$('caf').textContent='~'+Math.round(v.caf/5)*5+' mg';
+$('caf2').textContent=Math.round(v.frac*100)+'% extrasă, ~'+Math.round(v.caf/v.O)+' mg/ml';
+const ok=v.ey>=18&&v.ey<=22&&v.tds>=8&&v.tds<=12;
+const a=v.ey<18?'Acru, subextras':v.ey>22?'Amar, supraextras':'Echilibrat';
+const b=v.tds<8?', apos':v.tds>12?', foarte intens':'';
+$('vd').textContent=a+b;
+$('vd').style.color=ok?'var(--text-success)':'var(--text-warning)';
+const steps=Math.max(1,Math.min(6,Math.round(Math.abs(v.ey-20)/0.28/2)));
+$('tip').textContent=v.ey<18?`Încearcă măcinarea ${Math.max(1,v.G-steps)} sau temperatura ${Math.min(96,v.T+2)} °C.`:v.ey>22?`Încearcă măcinarea ${Math.min(30,v.G+steps)} sau temperatura ${Math.max(86,v.T-2)} °C.`:v.tds<8?`Scoate mai puțină cafea în ceașcă (în jur de ${Math.round(v.D*2)} g) pentru mai mult corp.`:v.tds>12?`Lasă să curgă mai mult (în jur de ${Math.round(v.D*2.3)} g) pentru un shot mai puțin concentrat.`:'Setare bună, de aici ajustezi după gust.';
+const clamp=x=>Math.max(0,Math.min(100,x));
+const tr=[['Aciditate',clamp(80-(v.ey-16)*9+(3-v.R)*8),'#257de0'],['Dulceață',clamp(100-Math.abs(v.ey-20)*14),'#f2a600'],['Amăreală',clamp((v.ey-17)*10+(v.R-3)*12+(v.B-1.2)*15),'#6a4ce2'],['Corp',clamp((v.tds-6)*12+(v.R-3)*5+(v.B-1.2)*10),'#f47230']];
+$('taste').innerHTML=tr.map(([n,p,c])=>`<span>${n}</span><div class="bar"><div style="width:${Math.round(p)}%;background:${c}"></div></div>`).join('');
+const line=[{x:12,y:12/v.Q},{x:28,y:28/v.Q}];
+if(chart){chart.data.datasets[0].data=[{x:v.ey,y:v.tds}];chart.data.datasets[1].data=line;chart.update('none');}
+else if(window.Chart){chart=new Chart($('c'),{type:'scatter',data:{datasets:[{data:[{x:v.ey,y:v.tds}],backgroundColor:dark?'#e76624':'#f47230',borderColor:css('--bg'),borderWidth:2,pointRadius:8,pointHoverRadius:9},{type:'line',data:line,borderColor:'#878787',borderWidth:1.5,borderDash:[6,4],pointRadius:0}]},plugins:[zone],options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex===0,callbacks:{label:c=>'EY '+c.parsed.x.toFixed(1)+'%, TDS '+c.parsed.y.toFixed(1)+'%'}}},scales:{x:{min:12,max:28,title:{display:true,text:'Randament extracție (%)',color:ink2},grid:{color:grid},ticks:{color:ink2}},y:{min:3,max:20,title:{display:true,text:'TDS (%)',color:ink2},grid:{color:grid},ticks:{color:ink2}}}}});}
+}
+['t','s','d','o','g','r','b'].forEach(id=>$(id).addEventListener('input',upd));
+upd();
+</script>
+</body>
+</html>
