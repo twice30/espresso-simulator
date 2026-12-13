@@ -226,18 +226,30 @@ const DEF_ZONE={eyLo:18,eyHi:22,tdsLo:8,tdsHi:12};
 const KEY='espresso-sim-v2';
 let PARAMS=JSON.parse(JSON.stringify(DEF_PARAMS)), ZN={...DEF_ZONE};
 const P={};
+let SAVED=null;
 function load(){
   try{
     const s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(!s)return;
+    SAVED=s;
     PARAMS.forEach(p=>{const l=s.limits&&s.limits[p.id];if(l&&l.max>l.min&&l.step>0){p.min=l.min;p.max=l.max;p.step=l.step;p.val=Math.min(Math.max(p.val,l.min),l.max);}});
+    PARAMS.forEach(p=>{const x=s.vals&&s.vals[p.id];if(typeof x==='number'&&isFinite(x))p.val=Math.min(Math.max(x,p.min),p.max);});
     if(s.zone&&s.zone.eyHi>s.zone.eyLo&&s.zone.tdsHi>s.zone.tdsLo)ZN={...ZN,...s.zone};
   }catch(e){}
 }
+function applyExtras(){
+  const x=SAVED&&SAVED.extra;if(!x)return;
+  if(typeof x.r==='number'&&x.r>=1&&x.r<=5)$('r').value=x.r;
+  if(typeof x.b==='string'&&[...$('b').options].some(o=>o.value===x.b))$('b').value=x.b;
+  if(typeof x.sev==='number'&&x.sev>=1&&x.sev<=3)$('sev').value=x.sev;
+  $('u').checked=x.u===true;
+}
 function save(){
   try{
-    const limits={};PARAMS.forEach(p=>limits[p.id]={min:p.min,max:p.max,step:p.step});
-    localStorage.setItem(KEY,JSON.stringify({limits,zone:ZN}));
+    const limits={},vals={};
+    PARAMS.forEach(p=>{limits[p.id]={min:p.min,max:p.max,step:p.step};const el=$(p.id);if(el)vals[p.id]=+el.value;});
+    const extra={r:+$('r').value,b:$('b').value,sev:+$('sev').value,u:$('u').checked};
+    localStorage.setItem(KEY,JSON.stringify({limits,zone:ZN,vals,extra}));
   }catch(e){}
 }
 function buildSliders(){
@@ -280,6 +292,7 @@ function buildSettings(){
 $('reset').addEventListener('click',()=>{
   PARAMS=JSON.parse(JSON.stringify(DEF_PARAMS));ZN={...DEF_ZONE};
   try{localStorage.removeItem(KEY)}catch(e){}
+  SAVED=null;$('sliders').innerHTML='';$('r').value=3;$('b').value='1.2';$('sev').value=2;$('u').checked=false;
   buildSliders();buildSettings();upd();
 });
 
@@ -349,6 +362,7 @@ function upd(){
   const line=[{x:12,y:12/v.Q},{x:28,y:28/v.Q}];
   const spread=v.uneven?[{x:v.eyLo,y:v.eyLo*v.D/v.O},{x:v.eyHi,y:v.eyHi*v.D/v.O}]:[];
   const ymax=Math.max(20,Math.ceil(ZN.tdsHi+4));
+  save();
   if(chart){
     chart.data.datasets[0].data=[{x:v.ey,y:v.tds}];chart.data.datasets[1].data=line;chart.data.datasets[2].data=spread;
     chart.options.scales.y.max=ymax;chart.update('none');
@@ -361,7 +375,7 @@ function upd(){
   }
 }
 ['r','b','u','sev'].forEach(id=>$(id).addEventListener('input',upd));
-load();buildSliders();buildSettings();upd();
+load();buildSliders();applyExtras();buildSettings();upd();
 </script>
 </body>
 </html>
