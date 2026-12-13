@@ -12,11 +12,22 @@ Runs entirely in the browser, with nothing to install: https://twice30.github.io
 - Settings dialog (gear icon, top right) to change slider limits, steps and the target zone for your own machine and grinder
 - Your last values and settings are remembered in the browser
 - Short explanations of TDS and EY, how to read the chart, and a list of common problems
+- Optional anonymous visitor statistics (this month and all time), without cookies, via GoatCounter
 - English and Romanian, switchable with the flags in the top right corner
 
 ## How to use it
 
 Make a shot, note the parameters, enter them in the simulator to see what to expect, then compare with the taste. Change one thing at a time.
+
+## Visitor statistics
+
+The page can show how many people visited this month and in total. It uses [GoatCounter](https://www.goatcounter.com), which is free for non-commercial use and sets no cookies.
+
+1. Create a GoatCounter site and note its code, for example `espresso` for `https://espresso.goatcounter.com`.
+2. In the GoatCounter site settings, enable "Allow adding visitor counts on your website".
+3. Set `GC_CODE` near the top of the script in `index.html` to your code and push.
+
+While `GC_CODE` is empty, nothing is loaded and the statistics section stays hidden.
 
 ## Notes
 

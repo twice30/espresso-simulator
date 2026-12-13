@@ -149,6 +149,15 @@ details .body ul{margin:.3rem 0;padding-left:1.2rem}
 <details><summary data-i18n="p7_t"></summary><div class="body" data-i18n-html="p7_b"></div></details>
 <details><summary data-i18n="p8_t"></summary><div class="body" data-i18n-html="p8_b"></div></details>
 
+<section id="stats" hidden>
+<h2 data-i18n="h_stats"></h2>
+<div class="cards">
+<div class="mc"><p class="lbl" data-i18n="st_month"></p><p class="val" id="st-month">&ndash;</p></div>
+<div class="mc"><p class="lbl" data-i18n="st_all"></p><p class="val" id="st-all">&ndash;</p></div>
+</div>
+<p class="small" data-i18n="st_note"></p>
+</section>
+
 <p class="small" style="margin-top:1.5rem" data-i18n="foot"></p>
 </main>
 
@@ -195,7 +204,7 @@ lg_zone:'Ideal zone',lg_shot:'Your shot (average)',lg_ratio:'Ratio line',lg_unev
 ax_x:'Extraction yield (%)',ax_y:'TDS (%)',
 z_us:'Under-extracted + strong',z_os:'Over-extracted + strong',z_uw:'Under-extracted + weak',z_ow:'Over-extracted + weak',
 t_acid:'Acidity',t_sweet:'Sweetness',t_bitter:'Bitterness',t_body:'Body',
-h_settings:'Settings',s_close:'Close',opt_hint:'The green band on a slider marks the optimal range.',s_opt:'<b>Optimal ranges</b> (green bands on the sliders)',s_ratio:'Ratio (1:x)',
+h_stats:'Statistics',st_month:'Visitors this month',st_all:'Visitors, all time',st_note:'Anonymous counts, no cookies. Provided by GoatCounter.',h_settings:'Settings',s_close:'Close',opt_hint:'The green band on a slider marks the optimal range.',s_opt:'<b>Optimal ranges</b> (green bands on the sliders)',s_ratio:'Ratio (1:x)',
 s_intro:'Adjust the slider ranges to fit your machine and grinder. Saved in this browser. The grind scale is generic: 1 is the finest, higher is coarser.',
 s_min:'Min',s_max:'Max',s_step:'Step',s_zone:'<b>Target zone</b> (the green one on the chart)',s_ey:'EY (%)',s_reset:'Reset settings',
 h_basics:'The basics',
@@ -241,7 +250,7 @@ lg_zone:'Zona ideală',lg_shot:'Shotul tău (media)',lg_ratio:'Linia raportului'
 ax_x:'Randament extracție (%)',ax_y:'TDS (%)',
 z_us:'Subextras + tare',z_os:'Supraextras + tare',z_uw:'Subextras + slab',z_ow:'Supraextras + slab',
 t_acid:'Aciditate',t_sweet:'Dulceață',t_bitter:'Amăreală',t_body:'Corp',
-h_settings:'Setări',s_close:'Închide',opt_hint:'Banda verde de pe un slider marchează intervalul optim.',s_opt:'<b>Intervale optime</b> (benzile verzi de pe slidere)',s_ratio:'Raport (1:x)',
+h_stats:'Statistici',st_month:'Vizitatori luna aceasta',st_all:'Vizitatori, în total',st_note:'Numărători anonime, fără cookie-uri. Furnizate de GoatCounter.',h_settings:'Setări',s_close:'Închide',opt_hint:'Banda verde de pe un slider marchează intervalul optim.',s_opt:'<b>Intervale optime</b> (benzile verzi de pe slidere)',s_ratio:'Raport (1:x)',
 s_intro:'Ajustează intervalele sliderelor ca să se potrivească cu aparatul și râșnița ta. Se salvează în acest browser. Scara de măcinare e generică: 1 e cel mai fin, cu cât crește, cu atât e mai grosier.',
 s_min:'Min',s_max:'Max',s_step:'Pas',s_zone:'<b>Zona țintă</b> (cea verde de pe diagramă)',s_ey:'EY (%)',s_reset:'Resetează setările',
 h_basics:'Explicații de bază',
@@ -268,6 +277,9 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
 const grid=css('--grid'), ink2=css('--text-secondary');
 let LANG='en';
+// Visitor statistics via GoatCounter (https://www.goatcounter.com). Put your site code here,
+// e.g. 'espresso' for https://espresso.goatcounter.com. Leave empty to disable the stats.
+const GC_CODE='';
 const t=(k,vars)=>{let s=I18N[LANG][k];if(s===undefined)s=I18N.en[k];if(vars)for(const x in vars)s=s.replace('{'+x+'}',vars[x]);return s;};
 const grindN=(g,P)=>{const f=(g-P.min)/(P.max-P.min);return t('grind')[f<=.28?'f':f<=.7?'m':'c']};
 
@@ -478,8 +490,22 @@ function upd(){
   }
 }
 ['r','b','u','sev'].forEach(id=>$(id).addEventListener('input',upd));
+function loadStats(){
+  if(!GC_CODE||!/^[a-z0-9-]+$/i.test(GC_CODE))return;
+  const sc=document.createElement('script');
+  sc.async=true;sc.src='//gc.zgo.at/count.js';sc.dataset.goatcounter='https://'+GC_CODE+'.goatcounter.com/count';
+  document.head.appendChild(sc);
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  const today=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const first=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';
+  const base='https://'+GC_CODE+'.goatcounter.com/counter/TOTAL.json';
+  const get=q=>fetch(base+q).then(r=>r.ok?r.json():Promise.reject()).then(j=>String(j.count));
+  Promise.all([get('?start='+first+'&end='+today),get('')]).then(([m,a])=>{
+    $('st-month').textContent=m;$('st-all').textContent=a;$('stats').hidden=false;
+  }).catch(()=>{});
+}
 try{const l=localStorage.getItem(LKEY);if(l==='ro'||l==='en')LANG=l;}catch(e){}
-load();applyStatic();buildSliders();applyExtras();buildSettings();upd();
+load();applyStatic();buildSliders();applyExtras();buildSettings();upd();loadStats();
 </script>
 </body>
 </html>
