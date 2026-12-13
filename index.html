@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulator extracție espresso</title>
+<title>Espresso extraction simulator</title>
 <style>
 :root{
   color-scheme: light dark;
@@ -18,9 +18,15 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text-primary);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:1.25rem 1rem 2.5rem}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 h1{font-size:22px;font-weight:500;margin:0 0 .25rem}
 h2{font-size:18px;font-weight:500;margin:2rem 0 .5rem}
 .sub{font-size:14px;color:var(--text-secondary);margin:0 0 1.25rem}
+.langs{display:flex;gap:6px;flex:none}
+.langs button{padding:3px;line-height:0;border-radius:6px;border:1.5px solid transparent;opacity:.55}
+.langs button[aria-pressed=true]{border-color:var(--accent);opacity:1}
+.langs button:hover{opacity:1;background:transparent}
+.langs svg{width:30px;height:20px;border-radius:3px;display:block;box-shadow:0 0 0 .5px var(--border)}
 .row{display:grid;grid-template-columns:130px minmax(0,1fr) 100px;align-items:center;gap:12px;margin:0 0 10px}
 .row label{font-size:14px;color:var(--text-secondary)}
 .row span{font-size:14px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
@@ -52,7 +58,6 @@ details .body ul{margin:.3rem 0;padding-left:1.2rem}
 .uneven{border:.5px solid var(--border);border-radius:var(--radius);padding:.7rem 1rem;margin:1rem 0}
 .uneven label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
 .uneven label.chk input{margin-top:4px}
-.uneven .hint{font-size:12px;color:var(--text-muted);margin:.25rem 0 0 24px}
 #sev-row{margin:.75rem 0 0;display:none}
 .set-grid{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:13px;color:var(--text-secondary);margin:.5rem 0}
 .set-grid .h{font-size:12px;color:var(--text-muted)}
@@ -62,168 +67,199 @@ details .body ul{margin:.3rem 0;padding-left:1.2rem}
 </head>
 <body>
 <main>
-<h1>Simulator extracție espresso</h1>
-<p class="sub">Notezi parametrii shotului și vezi unde cade pe diagrama de extracție, ca să știi la ce gust să te aștepți.</p>
+<div class="top">
+<div>
+<h1 data-i18n="h1"></h1>
+<p class="sub" data-i18n="sub"></p>
+</div>
+<div class="langs" role="group" aria-label="Language">
+<button type="button" id="lang-en" aria-label="English" title="English" aria-pressed="true"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fs"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="ft"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#fs)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ft)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg></button>
+<button type="button" id="lang-ro" aria-label="Română" title="Română" aria-pressed="false"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002B7F"/><rect x="1" width="1" height="2" fill="#FCD116"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg></button>
+</div>
+</div>
 
 <div id="sliders"></div>
-<div class="row"><label for="r">Prăjire</label><input type="range" id="r" min="1" max="5" step="1" value="3"><span id="r-o"></span></div>
-<div class="row"><label for="b">Boabe</label><select id="b"><option value="1.2">100% arabica</option><option value="1.6">Blend 70/30</option><option value="2.2">100% robusta</option></select><span id="b-o"></span></div>
+<div class="row"><label for="r" data-i18n="roast"></label><input type="range" id="r" min="1" max="5" step="1" value="3"><span id="r-o"></span></div>
+<div class="row"><label for="b" data-i18n="beans"></label><select id="b"><option value="1.2" data-i18n="b_ara"></option><option value="1.6" data-i18n="b_bl"></option><option value="2.2" data-i18n="b_rob"></option></select><span id="b-o"></span></div>
 
 <div class="uneven">
-<label class="chk"><input type="checkbox" id="u"><span>Extracție neuniformă<br><span class="small" style="margin:0">Tamping strâmb, cafea distribuită prost, canale prin turtă</span></span></label>
-<div class="row" id="sev-row"><label for="sev">Cât de neuniformă</label><input type="range" id="sev" min="1" max="3" step="1" value="2"><span id="sev-o"></span></div>
+<label class="chk"><input type="checkbox" id="u"><span><span data-i18n="u_title"></span><br><span class="small" data-i18n="u_sub"></span></span></label>
+<div class="row" id="sev-row"><label for="sev" data-i18n="sev_label"></label><input type="range" id="sev" min="1" max="3" step="1" value="2"><span id="sev-o"></span></div>
 </div>
 
 <div class="cards">
-<div class="mc"><p class="lbl">Randament (EY)</p><p class="val" id="ey"></p><p class="small" id="ey2"></p></div>
+<div class="mc"><p class="lbl" data-i18n="c_ey"></p><p class="val" id="ey"></p><p class="small" id="ey2"></p></div>
 <div class="mc"><p class="lbl">TDS</p><p class="val" id="tds"></p></div>
-<div class="mc"><p class="lbl">Raport</p><p class="val" id="rat"></p><p class="small" id="rat2"></p></div>
-<div class="mc"><p class="lbl">Cafeină</p><p class="val" id="caf"></p><p class="small" id="caf2"></p></div>
+<div class="mc"><p class="lbl" data-i18n="c_ratio"></p><p class="val" id="rat"></p><p class="small" id="rat2"></p></div>
+<div class="mc"><p class="lbl" data-i18n="c_caf"></p><p class="val" id="caf"></p><p class="small" id="caf2"></p></div>
 </div>
-<div class="mc" style="margin:0 0 1rem"><p class="lbl">Verdict</p><p style="font-size:16px;font-weight:500;margin-top:4px" id="vd"></p><p class="lbl" style="margin-top:4px" id="tip"></p></div>
+<div class="mc" style="margin:0 0 1rem"><p class="lbl" data-i18n="verdict"></p><p style="font-size:16px;font-weight:500;margin-top:4px" id="vd"></p><p class="lbl" style="margin-top:4px" id="tip"></p></div>
 
-<div class="chart"><canvas id="c" role="img" aria-label="Diagramă TDS față de randamentul extracției, cu zona ideală și punctul shotului curent">Punctul curent se mută în funcție de parametri.</canvas></div>
+<div class="chart"><canvas id="c" role="img" aria-label="Chart of TDS versus extraction yield, with the ideal zone and the current shot">The current point moves with the parameters.</canvas></div>
 <div class="legend">
-<span><i style="width:10px;height:10px;border-radius:2px;background:#00b894;opacity:.5;display:inline-block"></i>Zona ideală</span>
-<span><i style="width:10px;height:10px;border-radius:50%;background:#f47230;display:inline-block"></i>Shotul tău (media)</span>
-<span><i style="width:14px;border-top:1.5px dashed #878787;display:inline-block"></i>Linia raportului</span>
-<span id="lg-u" style="display:none"><i style="width:10px;height:10px;border-radius:50%;background:#6a4ce2;display:inline-block"></i>Zonele din turtă care se extrag diferit</span>
+<span><i style="width:10px;height:10px;border-radius:2px;background:#00b894;opacity:.5;display:inline-block"></i><span data-i18n="lg_zone"></span></span>
+<span><i style="width:10px;height:10px;border-radius:50%;background:#f47230;display:inline-block"></i><span data-i18n="lg_shot"></span></span>
+<span><i style="width:14px;border-top:1.5px dashed #878787;display:inline-block"></i><span data-i18n="lg_ratio"></span></span>
+<span id="lg-u" style="display:none"><i style="width:10px;height:10px;border-radius:50%;background:#6a4ce2;display:inline-block"></i><span data-i18n="lg_uneven"></span></span>
 </div>
 <div id="taste"></div>
 
-<h2>Setări</h2>
+<h2 data-i18n="h_settings"></h2>
 <details id="settings">
-<summary>Limite și zona țintă</summary>
+<summary data-i18n="s_sum"></summary>
 <div class="body">
-<p>Ajustează intervalele sliderelor ca să se potrivească cu aparatul și râșnița ta. Se salvează în acest browser.</p>
+<p data-i18n="s_intro"></p>
 <div class="set-grid" id="set-grid"></div>
-<p style="margin-top:1rem"><b>Zona țintă</b> (cea verde de pe diagramă)</p>
+<p style="margin-top:1rem" data-i18n-html="s_zone"></p>
 <div class="set-grid">
-<span></span><span class="h">Min</span><span class="h">Max</span><span></span>
-<span>EY (%)</span><input type="number" id="z-eylo" step="0.5"><input type="number" id="z-eyhi" step="0.5"><span></span>
+<span></span><span class="h" data-i18n="s_min"></span><span class="h" data-i18n="s_max"></span><span></span>
+<span data-i18n="s_ey"></span><input type="number" id="z-eylo" step="0.5"><input type="number" id="z-eyhi" step="0.5"><span></span>
 <span>TDS (%)</span><input type="number" id="z-tdslo" step="0.5"><input type="number" id="z-tdshi" step="0.5"><span></span>
 </div>
-<div class="set-actions"><button type="button" id="reset">Resetează setările</button></div>
+<div class="set-actions"><button type="button" id="reset" data-i18n="s_reset"></button></div>
 </div>
 </details>
 
-<h2>Explicații de bază</h2>
+<h2 data-i18n="h_basics"></h2>
 <details open>
-<summary>Ce sunt TDS și EY</summary>
-<div class="body">
-<p><b>TDS</b> (solide dizolvate totale) arată cât la sută din băutura din ceașcă e cafea dizolvată, restul fiind apă. Un espresso are de obicei 8–12%, deci e mult mai concentrat decât cafeaua la filtru (1,2–1,5%). Se măsoară cu un refractometru.</p>
-<p><b>EY</b> (randamentul extracției) arată cât la sută din masa cafelei măcinate a ajuns în ceașcă. Țintim aproximativ 18–22%. Sub asta, cafeaua e subextrasă. Peste, e supraextrasă.</p>
-<p>Cele două se leagă de doză și de cantitatea din ceașcă:</p>
-<p><b>EY = TDS × cafea în ceașcă ÷ doză</b></p>
-<p>De aceea poți avea același EY cu un shot concentrat și scurt sau cu unul lung și diluat. TDS-ul îți spune cât de tare e, iar EY ce gust are.</p>
-</div>
+<summary data-i18n="bs1_t"></summary>
+<div class="body" data-i18n-html="bs1_b"></div>
 </details>
 <details>
-<summary>Cum citești diagrama</summary>
-<div class="body">
-<p>Orizontal e randamentul (EY), vertical e concentrația (TDS). Zona verde e țintă: echilibrat și suficient de intens.</p>
-<ul>
-<li><b>Stânga:</b> subextras, adică acru, sărat, subțire.</li>
-<li><b>Dreapta:</b> supraextras, adică amar, uscat, astringent.</li>
-<li><b>Sus:</b> foarte intens. <b>Jos:</b> apos.</li>
-<li><b>Linia punctată</b> e raportul ales. Când schimbi doza sau cantitatea din ceașcă, punctul se mișcă pe o linie ca ea.</li>
-</ul>
-<p>Ca să muți punctul pe orizontală (gust), schimbi măcinarea, temperatura sau timpul. Ca să-l muți pe verticală (intensitate), schimbi raportul.</p>
-</div>
+<summary data-i18n="bs2_t"></summary>
+<div class="body" data-i18n-html="bs2_b"></div>
 </details>
 <details>
-<summary>Ce să urmărești la un shot</summary>
-<div class="body">
-<ul>
-<li><b>Schimbă un singur lucru o dată.</b> De obicei măcinarea, cu 1–2 trepte. Altfel nu știi ce a făcut diferența.</li>
-<li><b>Notează și cântărește.</b> Doza, cafeaua din ceașcă, timpul total (cu pre-infuzia). Gustul îl notezi imediat, cât e proaspăt.</li>
-<li><b>Gustul bate cifrele.</b> Diagrama e un punct de plecare. Dacă un shot din afara zonei îți place, e un shot bun.</li>
-<li><b>Timpul e rezultat, nu țintă.</b> Un shot de 14 s poate ieși bun la o prăjire deschisă și o măcinare grosieră. Un shot de 35 s la măcinare prea fină poate ieși amar.</li>
-<li><b>Tamping-ul contează.</b> O turtă uniformă și plată dă rezultate repetabile. Vezi bifa „Extracție neuniformă”.</li>
-</ul>
-</div>
+<summary data-i18n="bs3_t"></summary>
+<div class="body" data-i18n-html="bs3_b"></div>
 </details>
 
-<h2>Probleme comune</h2>
-<details>
-<summary>Acru, sărat, subțire</summary>
-<div class="body">
-<p><b>Cauză:</b> subextracție. Apa a trecut prea repede sau a fost prea rece.</p>
-<p><b>Ce încerci:</b> măcinare mai fină, temperatură mai mare cu 1–2 °C, timp mai lung, sau o cantitate puțin mai mare în ceașcă.</p>
-</div>
-</details>
-<details>
-<summary>Amar, uscat, astringent</summary>
-<div class="body">
-<p><b>Cauză:</b> supraextracție. Cafeaua a stat prea mult în contact cu apa sau apa a fost prea fierbinte.</p>
-<p><b>Ce încerci:</b> măcinare mai grosieră, temperatură mai mică, oprești shotul mai devreme. La prăjirile închise la culoare coboară temperatura cu 1–2 °C.</p>
-</div>
-</details>
-<details>
-<summary>Apos, fără corp</summary>
-<div class="body">
-<p><b>Cauză:</b> TDS prea mic. Ai lăsat să curgă prea mult sau doza e prea mică pentru coș.</p>
-<p><b>Ce încerci:</b> scoate mai puțină cafea în ceașcă (raport 1:1,5–1:2), crește doza spre limita coșului.</p>
-</div>
-</details>
-<details>
-<summary>Prea intens, prea tare</summary>
-<div class="body">
-<p><b>Cauză:</b> TDS mare, adică raport scurt sau ristretto.</p>
-<p><b>Ce încerci:</b> lasă să curgă mai mult (1:2,5), sau micșorează doza.</p>
-</div>
-</details>
-<details>
-<summary>Shot prea rapid</summary>
-<div class="body">
-<p><b>Cauză:</b> măcinare prea grosieră, doză prea mică, tamping slab sau canale prin turtă.</p>
-<p><b>Ce încerci:</b> măcinare mai fină, doză puțin mai mare, tamping uniform și plat. Dacă gustul e acru și amar în același timp, e semn de canale.</p>
-</div>
-</details>
-<details>
-<summary>Shot prea lent sau picură</summary>
-<div class="body">
-<p><b>Cauză:</b> măcinare prea fină, doză prea mare sau tamping prea apăsat.</p>
-<p><b>Ce încerci:</b> măcinare mai grosieră cu 1–2 trepte, sau reduci puțin doza. Un shot sufocat iese de obicei amar.</p>
-</div>
-</details>
-<details>
-<summary>Gust diferit de la un shot la altul</summary>
-<div class="body">
-<p><b>Cauză:</b> pregătire neuniformă: distribuție, tamping, doză care variază.</p>
-<p><b>Ce încerci:</b> cântărește doza de fiecare dată, sparge cocoloașele (de exemplu cu un ac), nivelează cafeaua înainte de tamping, tampează drept și cu aceeași forță.</p>
-</div>
-</details>
-<details>
-<summary>Cafea veche sau prea proaspătă</summary>
-<div class="body">
-<p><b>Cauză:</b> boabele proaspăt prăjite (primele zile) degajă mult CO₂ și dau shoturi instabile. Cele vechi de peste 1–2 luni dau gust plat.</p>
-<p><b>Ce încerci:</b> lasă boabele la „odihnă” 5–10 zile după prăjire și consumă-le în 4–6 săptămâni. Pe cele vechi le macini puțin mai fin.</p>
-</div>
-</details>
+<h2 data-i18n="h_problems"></h2>
+<details><summary data-i18n="p1_t"></summary><div class="body" data-i18n-html="p1_b"></div></details>
+<details><summary data-i18n="p2_t"></summary><div class="body" data-i18n-html="p2_b"></div></details>
+<details><summary data-i18n="p3_t"></summary><div class="body" data-i18n-html="p3_b"></div></details>
+<details><summary data-i18n="p4_t"></summary><div class="body" data-i18n-html="p4_b"></div></details>
+<details><summary data-i18n="p5_t"></summary><div class="body" data-i18n-html="p5_b"></div></details>
+<details><summary data-i18n="p6_t"></summary><div class="body" data-i18n-html="p6_b"></div></details>
+<details><summary data-i18n="p7_t"></summary><div class="body" data-i18n-html="p7_b"></div></details>
+<details><summary data-i18n="p8_t"></summary><div class="body" data-i18n-html="p8_b"></div></details>
 
-<p class="small" style="margin-top:1.5rem">Model simplificat, cu valori orientative. Timpul e cel total, cu pre-infuzie inclusă. Rezultatele reale depind de boabe, aparat și râșniță.</p>
+<p class="small" style="margin-top:1.5rem" data-i18n="foot"></p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
+const I18N={
+en:{
+title:'Espresso extraction simulator',
+h1:'Espresso extraction simulator',
+sub:'Log your shot parameters and see where they land on the extraction chart, so you know what taste to expect.',
+p_t:'Temperature',p_s:'Total time',p_d:'Dose',p_o:'Yield in cup',p_g:'Grind',
+roast:'Roast',beans:'Beans',b_ara:'100% arabica',b_bl:'70/30 blend',b_rob:'100% robusta',caf_unit:'% caf.',
+roasts:['very light','light','medium','medium-dark','dark'],
+sevs:['mild','medium','severe'],
+grind:{f:'fine',m:'medium',c:'coarse'},
+u_title:'Uneven extraction',u_sub:'Crooked tamp, poorly distributed grounds, channeling through the puck',sev_label:'How uneven',
+c_ey:'Extraction yield (EY)',c_ratio:'Ratio',c_caf:'Caffeine',
+ey2u:'average, with zones between {a} and {b} %',
+ratios:['ristretto','regular espresso','short lungo','lungo'],
+caf2:'{p}% extracted, ~{m} mg/ml',
+verdict:'Verdict',
+v_under:'Sour, under-extracted',v_over:'Bitter, over-extracted',v_bal:'Balanced',v_weak:', watery',v_strong:', very intense',
+v_uneven:'Uneven: sour and bitter at the same time',v_unevenok:" (the average looks fine, but the taste won't be clean)",
+tip_uneven:'First even out the puck: level the grounds, break up clumps, tamp straight and flat. Only then adjust the grind.',
+tip_under:'Try grind {g} or temperature {t} °C.',tip_over:'Try grind {g} or temperature {t} °C.',
+tip_weak:'Pull less coffee into the cup (around {y} g) for more body.',tip_strong:'Let more run (around {y} g) for a less concentrated shot.',
+tip_good:'Good setup. Fine-tune by taste from here.',
+lg_zone:'Ideal zone',lg_shot:'Your shot (average)',lg_ratio:'Ratio line',lg_uneven:'Parts of the puck extracting differently',
+ax_x:'Extraction yield (%)',ax_y:'TDS (%)',
+z_us:'Under-extracted + strong',z_os:'Over-extracted + strong',z_uw:'Under-extracted + weak',z_ow:'Over-extracted + weak',
+t_acid:'Acidity',t_sweet:'Sweetness',t_bitter:'Bitterness',t_body:'Body',
+h_settings:'Settings',s_sum:'Limits and target zone',
+s_intro:'Adjust the slider ranges to fit your machine and grinder. Saved in this browser. The grind scale is generic: 1 is the finest, higher is coarser.',
+s_min:'Min',s_max:'Max',s_step:'Step',s_zone:'<b>Target zone</b> (the green one on the chart)',s_ey:'EY (%)',s_reset:'Reset settings',
+h_basics:'The basics',
+bs1_t:'What TDS and EY are',
+bs1_b:'<p><b>TDS</b> (total dissolved solids) shows how much of the drink in the cup is dissolved coffee, the rest being water. Espresso is usually 8–12%, much more concentrated than filter coffee (1.2–1.5%). It is measured with a refractometer.</p><p><b>EY</b> (extraction yield) shows how much of the ground coffee ended up in the cup. The target is roughly 18–22%. Below that the coffee is under-extracted, above it over-extracted.</p><p>The two are linked through dose and yield in the cup:</p><p><b>EY = TDS × yield in cup ÷ dose</b></p><p>That is why you can reach the same EY with a short, concentrated shot or a long, diluted one. TDS tells you how strong it is, EY tells you how it tastes.</p>',
+bs2_t:'How to read the chart',
+bs2_b:'<p>Horizontal is extraction yield (EY), vertical is concentration (TDS). The green zone is the target: balanced and intense enough.</p><ul><li><b>Left:</b> under-extracted, so sour, salty, thin.</li><li><b>Right:</b> over-extracted, so bitter, dry, astringent.</li><li><b>Up:</b> very intense. <b>Down:</b> watery.</li><li><b>The dashed line</b> is your chosen ratio. When you change the dose or the yield in the cup, the point moves along a line like it.</li></ul><p>To move the point horizontally (taste), change the grind, temperature or time. To move it vertically (strength), change the ratio.</p>',
+bs3_t:'What to watch for on each shot',
+bs3_b:'<ul><li><b>Change one thing at a time.</b> Usually the grind, by 1–2 steps. Otherwise you will not know what made the difference.</li><li><b>Log and weigh.</b> Dose, yield in the cup, total time (including pre-infusion). Note the taste right away, while it is fresh.</li><li><b>Taste beats numbers.</b> The chart is a starting point. If a shot outside the zone tastes good to you, it is a good shot.</li><li><b>Time is a result, not a target.</b> A 14 s shot can be great with a light roast and a coarser grind. A 35 s shot with a grind that is too fine can come out bitter.</li><li><b>Tamping matters.</b> An even, flat puck gives repeatable results. See the “Uneven extraction” checkbox.</li></ul>',
+h_problems:'Common problems',
+p1_t:'Sour, salty, thin',p1_b:'<p><b>Cause:</b> under-extraction. The water ran too fast or was too cold.</p><p><b>Try:</b> a finer grind, 1–2 °C more temperature, a longer time, or slightly more yield in the cup.</p>',
+p2_t:'Bitter, dry, astringent',p2_b:'<p><b>Cause:</b> over-extraction. The coffee was in contact with water too long or the water was too hot.</p><p><b>Try:</b> a coarser grind, lower temperature, stop the shot earlier. For dark roasts, drop the temperature by 1–2 °C.</p>',
+p3_t:'Watery, no body',p3_b:'<p><b>Cause:</b> TDS too low. You let too much run, or the dose is too small for the basket.</p><p><b>Try:</b> pull less coffee into the cup (ratio 1:1.5–1:2), raise the dose toward the basket limit.</p>',
+p4_t:'Too intense, too strong',p4_b:'<p><b>Cause:</b> high TDS, meaning a short ratio or a ristretto.</p><p><b>Try:</b> let more run (1:2.5), or reduce the dose.</p>',
+p5_t:'Shot runs too fast',p5_b:'<p><b>Cause:</b> grind too coarse, dose too small, weak tamp, or channeling through the puck.</p><p><b>Try:</b> a finer grind, slightly more dose, an even and flat tamp. If it tastes sour and bitter at the same time, that points to channeling.</p>',
+p6_t:'Shot runs too slow or drips',p6_b:'<p><b>Cause:</b> grind too fine, dose too large, or tamp too hard.</p><p><b>Try:</b> a coarser grind by 1–2 steps, or slightly less dose. A choked shot usually tastes bitter.</p>',
+p7_t:'Taste differs from shot to shot',p7_b:'<p><b>Cause:</b> inconsistent prep: distribution, tamping, varying dose.</p><p><b>Try:</b> weigh the dose every time, break up clumps (for example with a needle), level the grounds before tamping, tamp straight with the same force.</p>',
+p8_t:'Stale or too fresh coffee',p8_b:'<p><b>Cause:</b> freshly roasted beans (first days) release a lot of CO₂ and give unstable shots. Beans older than 1–2 months taste flat.</p><p><b>Try:</b> let beans rest 5–10 days after roasting and use them within 4–6 weeks. Grind old beans slightly finer.</p>',
+foot:'Simplified model with approximate values. Time is the total, pre-infusion included. Real results depend on the beans, machine and grinder.'
+},
+ro:{
+title:'Simulator extracție espresso',
+h1:'Simulator extracție espresso',
+sub:'Notezi parametrii shotului și vezi unde cade pe diagrama de extracție, ca să știi la ce gust să te aștepți.',
+p_t:'Temperatură',p_s:'Timp total',p_d:'Doză',p_o:'Cafea în ceașcă',p_g:'Măcinare',
+roast:'Prăjire',beans:'Boabe',b_ara:'100% arabica',b_bl:'Blend 70/30',b_rob:'100% robusta',caf_unit:'% caf.',
+roasts:['foarte light','light','mediu','mediu-dark','dark'],
+sevs:['ușoară','medie','severă'],
+grind:{f:'fin',m:'mediu',c:'grosier'},
+u_title:'Extracție neuniformă',u_sub:'Tamping strâmb, cafea distribuită prost, canale prin turtă',sev_label:'Cât de neuniformă',
+c_ey:'Randament (EY)',c_ratio:'Raport',c_caf:'Cafeină',
+ey2u:'medie, cu zone între {a} și {b} %',
+ratios:['ristretto','espresso normal','lungo scurt','lungo'],
+caf2:'{p}% extrasă, ~{m} mg/ml',
+verdict:'Verdict',
+v_under:'Acru, subextras',v_over:'Amar, supraextras',v_bal:'Echilibrat',v_weak:', apos',v_strong:', foarte intens',
+v_uneven:'Neuniform: acru și amar în același timp',v_unevenok:' (media pare bună, dar gustul nu va fi curat)',
+tip_uneven:'Mai întâi uniformizează turta: nivelează cafeaua, sparge cocoloașele, tampează drept și plat. Abia apoi ajustezi măcinarea.',
+tip_under:'Încearcă măcinarea {g} sau temperatura {t} °C.',tip_over:'Încearcă măcinarea {g} sau temperatura {t} °C.',
+tip_weak:'Scoate mai puțină cafea în ceașcă (în jur de {y} g) pentru mai mult corp.',tip_strong:'Lasă să curgă mai mult (în jur de {y} g) pentru un shot mai puțin concentrat.',
+tip_good:'Setare bună, de aici ajustezi după gust.',
+lg_zone:'Zona ideală',lg_shot:'Shotul tău (media)',lg_ratio:'Linia raportului',lg_uneven:'Zonele din turtă care se extrag diferit',
+ax_x:'Randament extracție (%)',ax_y:'TDS (%)',
+z_us:'Subextras + tare',z_os:'Supraextras + tare',z_uw:'Subextras + slab',z_ow:'Supraextras + slab',
+t_acid:'Aciditate',t_sweet:'Dulceață',t_bitter:'Amăreală',t_body:'Corp',
+h_settings:'Setări',s_sum:'Limite și zona țintă',
+s_intro:'Ajustează intervalele sliderelor ca să se potrivească cu aparatul și râșnița ta. Se salvează în acest browser. Scara de măcinare e generică: 1 e cel mai fin, cu cât crește, cu atât e mai grosier.',
+s_min:'Min',s_max:'Max',s_step:'Pas',s_zone:'<b>Zona țintă</b> (cea verde de pe diagramă)',s_ey:'EY (%)',s_reset:'Resetează setările',
+h_basics:'Explicații de bază',
+bs1_t:'Ce sunt TDS și EY',
+bs1_b:'<p><b>TDS</b> (solide dizolvate totale) arată cât la sută din băutura din ceașcă e cafea dizolvată, restul fiind apă. Un espresso are de obicei 8–12%, deci e mult mai concentrat decât cafeaua la filtru (1,2–1,5%). Se măsoară cu un refractometru.</p><p><b>EY</b> (randamentul extracției) arată cât la sută din masa cafelei măcinate a ajuns în ceașcă. Țintim aproximativ 18–22%. Sub asta, cafeaua e subextrasă. Peste, e supraextrasă.</p><p>Cele două se leagă de doză și de cantitatea din ceașcă:</p><p><b>EY = TDS × cafea în ceașcă ÷ doză</b></p><p>De aceea poți avea același EY cu un shot concentrat și scurt sau cu unul lung și diluat. TDS-ul îți spune cât de tare e, iar EY ce gust are.</p>',
+bs2_t:'Cum citești diagrama',
+bs2_b:'<p>Orizontal e randamentul (EY), vertical e concentrația (TDS). Zona verde e țintă: echilibrat și suficient de intens.</p><ul><li><b>Stânga:</b> subextras, adică acru, sărat, subțire.</li><li><b>Dreapta:</b> supraextras, adică amar, uscat, astringent.</li><li><b>Sus:</b> foarte intens. <b>Jos:</b> apos.</li><li><b>Linia punctată</b> e raportul ales. Când schimbi doza sau cantitatea din ceașcă, punctul se mișcă pe o linie ca ea.</li></ul><p>Ca să muți punctul pe orizontală (gust), schimbi măcinarea, temperatura sau timpul. Ca să-l muți pe verticală (intensitate), schimbi raportul.</p>',
+bs3_t:'Ce să urmărești la un shot',
+bs3_b:'<ul><li><b>Schimbă un singur lucru o dată.</b> De obicei măcinarea, cu 1–2 trepte. Altfel nu știi ce a făcut diferența.</li><li><b>Notează și cântărește.</b> Doza, cafeaua din ceașcă, timpul total (cu pre-infuzia). Gustul îl notezi imediat, cât e proaspăt.</li><li><b>Gustul bate cifrele.</b> Diagrama e un punct de plecare. Dacă un shot din afara zonei îți place, e un shot bun.</li><li><b>Timpul e rezultat, nu țintă.</b> Un shot de 14 s poate ieși bun la o prăjire deschisă și o măcinare grosieră. Un shot de 35 s la măcinare prea fină poate ieși amar.</li><li><b>Tamping-ul contează.</b> O turtă uniformă și plată dă rezultate repetabile. Vezi bifa „Extracție neuniformă”.</li></ul>',
+h_problems:'Probleme comune',
+p1_t:'Acru, sărat, subțire',p1_b:'<p><b>Cauză:</b> subextracție. Apa a trecut prea repede sau a fost prea rece.</p><p><b>Ce încerci:</b> măcinare mai fină, temperatură mai mare cu 1–2 °C, timp mai lung, sau o cantitate puțin mai mare în ceașcă.</p>',
+p2_t:'Amar, uscat, astringent',p2_b:'<p><b>Cauză:</b> supraextracție. Cafeaua a stat prea mult în contact cu apa sau apa a fost prea fierbinte.</p><p><b>Ce încerci:</b> măcinare mai grosieră, temperatură mai mică, oprești shotul mai devreme. La prăjirile închise la culoare coboară temperatura cu 1–2 °C.</p>',
+p3_t:'Apos, fără corp',p3_b:'<p><b>Cauză:</b> TDS prea mic. Ai lăsat să curgă prea mult sau doza e prea mică pentru coș.</p><p><b>Ce încerci:</b> scoate mai puțină cafea în ceașcă (raport 1:1,5–1:2), crește doza spre limita coșului.</p>',
+p4_t:'Prea intens, prea tare',p4_b:'<p><b>Cauză:</b> TDS mare, adică raport scurt sau ristretto.</p><p><b>Ce încerci:</b> lasă să curgă mai mult (1:2,5), sau micșorează doza.</p>',
+p5_t:'Shot prea rapid',p5_b:'<p><b>Cauză:</b> măcinare prea grosieră, doză prea mică, tamping slab sau canale prin turtă.</p><p><b>Ce încerci:</b> măcinare mai fină, doză puțin mai mare, tamping uniform și plat. Dacă gustul e acru și amar în același timp, e semn de canale.</p>',
+p6_t:'Shot prea lent sau picură',p6_b:'<p><b>Cauză:</b> măcinare prea fină, doză prea mare sau tamping prea apăsat.</p><p><b>Ce încerci:</b> măcinare mai grosieră cu 1–2 trepte, sau reduci puțin doza. Un shot sufocat iese de obicei amar.</p>',
+p7_t:'Gust diferit de la un shot la altul',p7_b:'<p><b>Cauză:</b> pregătire neuniformă: distribuție, tamping, doză care variază.</p><p><b>Ce încerci:</b> cântărește doza de fiecare dată, sparge cocoloașele (de exemplu cu un ac), nivelează cafeaua înainte de tamping, tampează drept și cu aceeași forță.</p>',
+p8_t:'Cafea veche sau prea proaspătă',p8_b:'<p><b>Cauză:</b> boabele proaspăt prăjite (primele zile) degajă mult CO₂ și dau shoturi instabile. Cele vechi de peste 1–2 luni dau gust plat.</p><p><b>Ce încerci:</b> lasă boabele la „odihnă” 5–10 zile după prăjire și consumă-le în 4–6 săptămâni. Pe cele vechi le macini puțin mai fin.</p>',
+foot:'Model simplificat, cu valori orientative. Timpul e cel total, cu pre-infuzie inclusă. Rezultatele reale depind de boabe, aparat și râșniță.'
+}
+};
 const $=id=>document.getElementById(id);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
 const grid=css('--grid'), ink2=css('--text-secondary');
-const roastN=['foarte light','light','mediu','mediu-dark','dark'];
-const sevN=['ușoară','medie','severă'];
-const grindN=(g,P)=>{const f=(g-P.min)/(P.max-P.min);return f<=.28?'fin':f<=.7?'mediu':'grosier'};
+let LANG='en';
+const t=(k,vars)=>{let s=I18N[LANG][k];if(s===undefined)s=I18N.en[k];if(vars)for(const x in vars)s=s.replace('{'+x+'}',vars[x]);return s;};
+const grindN=(g,P)=>{const f=(g-P.min)/(P.max-P.min);return t('grind')[f<=.28?'f':f<=.7?'m':'c']};
 
 const DEF_PARAMS=[
- {id:'t',name:'Temperatură',unit:' °C',min:86,max:96,step:1,val:93,dec:0},
- {id:'s',name:'Timp total',unit:' s',min:8,max:50,step:1,val:28,dec:0},
- {id:'d',name:'Doză',unit:' g',min:8,max:22,step:0.5,val:18,dec:1},
- {id:'o',name:'Cafea în ceașcă',unit:' g',min:12,max:70,step:1,val:36,dec:0},
- {id:'g',name:'Măcinare',unit:'',min:1,max:30,step:1,val:15,dec:0}
+ {id:'t',unit:' °C',min:86,max:96,step:1,val:93,dec:0},
+ {id:'s',unit:' s',min:8,max:50,step:1,val:28,dec:0},
+ {id:'d',unit:' g',min:8,max:22,step:0.5,val:18,dec:1},
+ {id:'o',unit:' g',min:12,max:70,step:1,val:36,dec:0},
+ {id:'g',unit:'',min:1,max:30,step:1,val:15,dec:0}
 ];
 const DEF_ZONE={eyLo:18,eyHi:22,tdsLo:8,tdsHi:12};
-const KEY='espresso-sim-v2';
+const KEY='espresso-sim-v2', LKEY='espresso-lang';
 let PARAMS=JSON.parse(JSON.stringify(DEF_PARAMS)), ZN={...DEF_ZONE};
 const P={};
 let SAVED=null;
@@ -260,16 +296,16 @@ function buildSliders(){
     P[p.id]=p;
     const v=cur[p.id]!==undefined?Math.min(Math.max(cur[p.id],p.min),p.max):p.val;
     const row=document.createElement('div');row.className='row';
-    row.innerHTML=`<label for="${p.id}">${p.name}</label><input type="range" id="${p.id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}"><span id="${p.id}-o"></span>`;
+    row.innerHTML=`<label for="${p.id}">${t('p_'+p.id)}</label><input type="range" id="${p.id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}"><span id="${p.id}-o"></span>`;
     box.appendChild(row);
     row.querySelector('input').addEventListener('input',upd);
   });
 }
 function buildSettings(){
   const g=$('set-grid');
-  g.innerHTML='<span></span><span class="h">Min</span><span class="h">Max</span><span class="h">Pas</span>';
+  g.innerHTML=`<span></span><span class="h">${t('s_min')}</span><span class="h">${t('s_max')}</span><span class="h">${t('s_step')}</span>`;
   PARAMS.forEach(p=>{
-    g.insertAdjacentHTML('beforeend',`<span>${p.name}</span><input type="number" data-k="min" data-id="${p.id}" value="${p.min}"><input type="number" data-k="max" data-id="${p.id}" value="${p.max}"><input type="number" data-k="step" data-id="${p.id}" value="${p.step}" step="any" min="0.01">`);
+    g.insertAdjacentHTML('beforeend',`<span>${t('p_'+p.id)}</span><input type="number" data-k="min" data-id="${p.id}" value="${p.min}"><input type="number" data-k="max" data-id="${p.id}" value="${p.max}"><input type="number" data-k="step" data-id="${p.id}" value="${p.step}" step="any" min="0.01">`);
   });
   g.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{
     const p=P[i.dataset.id],x=parseFloat(i.value);
@@ -281,12 +317,12 @@ function buildSettings(){
   }));
   [['z-eylo','eyLo'],['z-eyhi','eyHi'],['z-tdslo','tdsLo'],['z-tdshi','tdsHi']].forEach(([id,k])=>{
     const el=$(id);el.value=ZN[k];
-    el.addEventListener('change',()=>{
+    el.onchange=()=>{
       const x=parseFloat(el.value);if(!isFinite(x)){el.value=ZN[k];return;}
       const n={...ZN,[k]:x};
       if(!(n.eyHi>n.eyLo&&n.tdsHi>n.tdsLo)){el.value=ZN[k];return;}
       ZN=n;save();upd();
-    });
+    };
   });
 }
 $('reset').addEventListener('click',()=>{
@@ -296,6 +332,20 @@ $('reset').addEventListener('click',()=>{
   buildSliders();buildSettings();upd();
 });
 
+function applyStatic(){
+  document.documentElement.lang=LANG;document.title=t('title');
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(e=>e.innerHTML=t(e.dataset.i18nHtml));
+  $('lang-en').setAttribute('aria-pressed',LANG==='en');$('lang-ro').setAttribute('aria-pressed',LANG==='ro');
+}
+function setLang(l){
+  LANG=l;
+  try{localStorage.setItem(LKEY,l)}catch(e){}
+  applyStatic();buildSliders();buildSettings();upd();
+}
+$('lang-en').addEventListener('click',()=>setLang('en'));
+$('lang-ro').addEventListener('click',()=>setLang('ro'));
+
 let chart;
 const zone={id:'zone',beforeDatasetsDraw(ch){
   const{ctx,scales:{x,y}}=ch;ctx.save();
@@ -304,7 +354,7 @@ const zone={id:'zone',beforeDatasetsDraw(ch){
   ctx.fillRect(x1,y1,x2-x1,y2-y1);ctx.strokeRect(x1,y1,x2-x1,y2-y1);
   ctx.fillStyle=ink2;ctx.font='11px sans-serif';ctx.textAlign='center';
   const xl=(x.min+ZN.eyLo)/2,xr=(x.max+ZN.eyHi)/2,yt=(y.max+ZN.tdsHi)/2,yb=(y.min+ZN.tdsLo)/2;
-  [[xl,yt,'Subextras + tare'],[xr,yt,'Supraextras + tare'],[xl,yb,'Subextras + slab'],[xr,yb,'Supraextras + slab']].forEach(([a,b,t])=>ctx.fillText(t,x.getPixelForValue(a),y.getPixelForValue(b)));
+  [[xl,yt,t('z_us')],[xr,yt,t('z_os')],[xl,yb,t('z_uw')],[xr,yb,t('z_ow')]].forEach(([a,b,s])=>ctx.fillText(s,x.getPixelForValue(a),y.getPixelForValue(b)));
   ctx.restore();}};
 
 function calc(){
@@ -330,34 +380,34 @@ function upd(){
     const val=+$(p.id).value;
     $(p.id+'-o').textContent=(p.id==='g'?val+' '+grindN(val,p):val.toFixed(p.dec)+p.unit);
   });
-  $('r-o').textContent=roastN[v.R-1];$('b-o').textContent=v.B.toFixed(1)+'% caf.';
-  $('sev-row').style.display=v.uneven?'grid':'none';$('sev-o').textContent=sevN[v.sev-1];
+  $('r-o').textContent=t('roasts')[v.R-1];$('b-o').textContent=v.B.toFixed(1)+t('caf_unit');
+  $('sev-row').style.display=v.uneven?'grid':'none';$('sev-o').textContent=t('sevs')[v.sev-1];
   $('lg-u').style.display=v.uneven?'flex':'none';
   $('ey').textContent=v.ey.toFixed(1)+' %';
-  $('ey2').textContent=v.uneven?'medie, cu zone între '+v.eyLo.toFixed(0)+' și '+v.eyHi.toFixed(0)+' %':'';
+  $('ey2').textContent=v.uneven?t('ey2u',{a:v.eyLo.toFixed(0),b:v.eyHi.toFixed(0)}):'';
   $('tds').textContent=v.tds.toFixed(1)+' %';
   $('rat').textContent='1:'+v.Q.toFixed(1);
-  $('rat2').textContent=v.Q<1.5?'ristretto':v.Q<=2.5?'espresso normal':v.Q<=3.5?'lungo scurt':'lungo';
+  $('rat2').textContent=t('ratios')[v.Q<1.5?0:v.Q<=2.5?1:v.Q<=3.5?2:3];
   $('caf').textContent='~'+Math.round(v.caf/5)*5+' mg';
-  $('caf2').textContent=Math.round(v.frac*100)+'% extrasă, ~'+Math.round(v.caf/v.O)+' mg/ml';
+  $('caf2').textContent=t('caf2',{p:Math.round(v.frac*100),m:Math.round(v.caf/v.O)});
   const ok=v.ey>=ZN.eyLo&&v.ey<=ZN.eyHi&&v.tds>=ZN.tdsLo&&v.tds<=ZN.tdsHi;
-  let a=v.ey<ZN.eyLo?'Acru, subextras':v.ey>ZN.eyHi?'Amar, supraextras':'Echilibrat';
-  let b=v.tds<ZN.tdsLo?', apos':v.tds>ZN.tdsHi?', foarte intens':'';
-  if(v.uneven){a='Neuniform: acru și amar în același timp';b=ok?' (media pare bună, dar gustul nu va fi curat)':'';}
+  let a=v.ey<ZN.eyLo?t('v_under'):v.ey>ZN.eyHi?t('v_over'):t('v_bal');
+  let b=v.tds<ZN.tdsLo?t('v_weak'):v.tds>ZN.tdsHi?t('v_strong'):'';
+  if(v.uneven){a=t('v_uneven');b=ok?t('v_unevenok'):'';}
   $('vd').textContent=a+b;
   $('vd').style.color=ok&&!v.uneven?'var(--text-success)':'var(--text-warning)';
   const mid=(ZN.eyLo+ZN.eyHi)/2,span=P.g.max-P.g.min,per=Math.max(.5,0.28*span/29);
   const steps=Math.max(1,Math.min(6,Math.round(Math.abs(v.ey-mid)/per/2)))*(P.g.step>=1?Math.max(1,Math.round(P.g.step)):1);
   const gm=Math.max(P.g.min,+(v.G-steps).toFixed(2)),gM=Math.min(P.g.max,+(v.G+steps).toFixed(2));
   const tUp=Math.min(P.t.max,v.T+P.t.step*2),tDn=Math.max(P.t.min,v.T-P.t.step*2);
-  $('tip').textContent=v.uneven?'Mai întâi uniformizează turta: nivelează cafeaua, sparge cocoloașele, tampează drept și plat. Abia apoi ajustezi măcinarea.':
-    v.ey<ZN.eyLo?`Încearcă măcinarea ${gm} sau temperatura ${tUp} °C.`:
-    v.ey>ZN.eyHi?`Încearcă măcinarea ${gM} sau temperatura ${tDn} °C.`:
-    v.tds<ZN.tdsLo?`Scoate mai puțină cafea în ceașcă (în jur de ${Math.round(v.D*2)} g) pentru mai mult corp.`:
-    v.tds>ZN.tdsHi?`Lasă să curgă mai mult (în jur de ${Math.round(v.D*2.3)} g) pentru un shot mai puțin concentrat.`:'Setare bună, de aici ajustezi după gust.';
+  $('tip').textContent=v.uneven?t('tip_uneven'):
+    v.ey<ZN.eyLo?t('tip_under',{g:gm,t:tUp}):
+    v.ey>ZN.eyHi?t('tip_over',{g:gM,t:tDn}):
+    v.tds<ZN.tdsLo?t('tip_weak',{y:Math.round(v.D*2)}):
+    v.tds>ZN.tdsHi?t('tip_strong',{y:Math.round(v.D*2.3)}):t('tip_good');
   const clamp=x=>Math.max(0,Math.min(100,x));
   const bump=v.uneven?12*v.sev:0;
-  const tr=[['Aciditate',clamp(80-(v.ey-16)*9+(3-v.R)*8+bump),'#257de0'],['Dulceață',clamp(100-Math.abs(v.ey-mid)*14-bump*1.2),'#f2a600'],['Amăreală',clamp((v.ey-17)*10+(v.R-3)*12+(v.B-1.2)*15+bump),'#6a4ce2'],['Corp',clamp((v.tds-6)*12+(v.R-3)*5+(v.B-1.2)*10),'#f47230']];
+  const tr=[[t('t_acid'),clamp(80-(v.ey-16)*9+(3-v.R)*8+bump),'#257de0'],[t('t_sweet'),clamp(100-Math.abs(v.ey-mid)*14-bump*1.2),'#f2a600'],[t('t_bitter'),clamp((v.ey-17)*10+(v.R-3)*12+(v.B-1.2)*15+bump),'#6a4ce2'],[t('t_body'),clamp((v.tds-6)*12+(v.R-3)*5+(v.B-1.2)*10),'#f47230']];
   $('taste').innerHTML=tr.map(([n,p,c])=>`<span>${n}</span><div class="bar"><div style="width:${Math.round(p)}%;background:${c}"></div></div>`).join('');
   const line=[{x:12,y:12/v.Q},{x:28,y:28/v.Q}];
   const spread=v.uneven?[{x:v.eyLo,y:v.eyLo*v.D/v.O},{x:v.eyHi,y:v.eyHi*v.D/v.O}]:[];
@@ -365,17 +415,20 @@ function upd(){
   save();
   if(chart){
     chart.data.datasets[0].data=[{x:v.ey,y:v.tds}];chart.data.datasets[1].data=line;chart.data.datasets[2].data=spread;
-    chart.options.scales.y.max=ymax;chart.update('none');
+    chart.options.scales.y.max=ymax;
+    chart.options.scales.x.title.text=t('ax_x');chart.options.scales.y.title.text=t('ax_y');
+    chart.update('none');
   }else if(window.Chart){
     chart=new Chart($('c'),{type:'scatter',data:{datasets:[
       {data:[{x:v.ey,y:v.tds}],backgroundColor:dark?'#e76624':'#f47230',borderColor:css('--bg'),borderWidth:2,pointRadius:8,pointHoverRadius:9,order:1},
       {type:'line',data:line,borderColor:'#878787',borderWidth:1.5,borderDash:[6,4],pointRadius:0,order:3},
       {type:'line',data:spread,borderColor:'rgba(106,76,226,.55)',borderWidth:1.5,backgroundColor:'#6a4ce2',pointRadius:5,pointBackgroundColor:'#6a4ce2',order:2}
-    ]},plugins:[zone],options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex!==1,callbacks:{label:c=>'EY '+c.parsed.x.toFixed(1)+'%, TDS '+c.parsed.y.toFixed(1)+'%'}}},scales:{x:{min:12,max:28,title:{display:true,text:'Randament extracție (%)',color:ink2},grid:{color:grid},ticks:{color:ink2}},y:{min:3,max:ymax,title:{display:true,text:'TDS (%)',color:ink2},grid:{color:grid},ticks:{color:ink2}}}}});
+    ]},plugins:[zone],options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex!==1,callbacks:{label:c=>'EY '+c.parsed.x.toFixed(1)+'%, TDS '+c.parsed.y.toFixed(1)+'%'}}},scales:{x:{min:12,max:28,title:{display:true,text:t('ax_x'),color:ink2},grid:{color:grid},ticks:{color:ink2}},y:{min:3,max:ymax,title:{display:true,text:t('ax_y'),color:ink2},grid:{color:grid},ticks:{color:ink2}}}}});
   }
 }
 ['r','b','u','sev'].forEach(id=>$(id).addEventListener('input',upd));
-load();buildSliders();applyExtras();buildSettings();upd();
+try{const l=localStorage.getItem(LKEY);if(l==='ro'||l==='en')LANG=l;}catch(e){}
+load();applyStatic();buildSliders();applyExtras();buildSettings();upd();
 </script>
 </body>
 </html>

@@ -1,7 +1,27 @@
-# Simulator extracție espresso
+# Espresso extraction simulator
 
-Simulator interactiv: reglezi temperatura, timpul, doza, cafeaua din ceașcă, măcinarea și prăjirea, iar punctul shotului se mută pe diagrama de extracție (TDS față de randament). Raportul și cafeina se calculează automat.
+An interactive simulator for dialing in espresso. Adjust temperature, time, dose, yield in the cup, grind and roast, and the point for your shot moves on the extraction chart (TDS versus extraction yield). Ratio and caffeine are calculated automatically.
 
-Rulează direct în browser, fără instalare: https://twice30.github.io/espresso-simulator/
+Runs entirely in the browser, with nothing to install: https://twice30.github.io/espresso-simulator/
 
-Modelul e simplificat și valorile sunt orientative. Folosește-l ca să știi la ce să te aștepți, apoi compară cu gustul.
+## Features
+
+- Sliders for temperature, total time, dose, yield in the cup, grind, roast and bean type
+- Extraction chart with an adjustable target zone and a taste estimate (acidity, sweetness, bitterness, body)
+- Uneven extraction toggle that shows what crooked tamping or channeling does to the shot
+- Settings panel to change slider limits, steps and the target zone for your own machine and grinder
+- Your last values and settings are remembered in the browser
+- Short explanations of TDS and EY, how to read the chart, and a list of common problems
+- English and Romanian, switchable with the flags in the top right corner
+
+## How to use it
+
+Make a shot, note the parameters, enter them in the simulator to see what to expect, then compare with the taste. Change one thing at a time.
+
+## Notes
+
+The model is simplified and the values are approximate. The trends are realistic, the exact numbers depend on your beans, machine and grinder. The grind scale is generic: 1 is the finest, higher is coarser, so set the range to match your grinder.
+
+## Run locally
+
+Open `index.html` in a browser. It loads Chart.js from a CDN, so it needs an internet connection.
