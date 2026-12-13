@@ -279,7 +279,7 @@ const grid=css('--grid'), ink2=css('--text-secondary');
 let LANG='en';
 // Visitor statistics via GoatCounter (https://www.goatcounter.com). Put your site code here,
 // e.g. 'espresso' for https://espresso.goatcounter.com. Leave empty to disable the stats.
-const GC_CODE='';
+const GC_CODE='espresso-extraction';
 const t=(k,vars)=>{let s=I18N[LANG][k];if(s===undefined)s=I18N.en[k];if(vars)for(const x in vars)s=s.replace('{'+x+'}',vars[x]);return s;};
 const grindN=(g,P)=>{const f=(g-P.min)/(P.max-P.min);return t('grind')[f<=.28?'f':f<=.7?'m':'c']};
 
