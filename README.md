@@ -9,7 +9,7 @@ Runs entirely in the browser, with nothing to install: https://twice30.github.io
 - Sliders for temperature, total time, dose, yield in the cup, grind, roast and bean type
 - Extraction chart with an adjustable target zone and a taste estimate (acidity, sweetness, bitterness, body)
 - Uneven extraction toggle that shows what crooked tamping or channeling does to the shot
-- Settings panel to change slider limits, steps and the target zone for your own machine and grinder
+- Settings dialog (gear icon, top right) to change slider limits, steps and the target zone for your own machine and grinder
 - Your last values and settings are remembered in the browser
 - Short explanations of TDS and EY, how to read the chart, and a list of common problems
 - English and Romanian, switchable with the flags in the top right corner
