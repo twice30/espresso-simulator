@@ -6,7 +6,7 @@ Runs entirely in the browser, with nothing to install: https://twice30.github.io
 
 ## Features
 
-- Sliders for temperature, total time, dose, yield in the cup, grind, roast and bean type
+- Sliders for temperature, total time, dose, yield in the cup, grind, roast and bean type, with green bands marking the optimal range (the temperature band follows the roast)
 - Extraction chart with an adjustable target zone and a taste estimate (acidity, sweetness, bitterness, body)
 - Uneven extraction toggle that shows what crooked tamping or channeling does to the shot
 - Settings dialog (gear icon, top right) to change slider limits, steps and the target zone for your own machine and grinder

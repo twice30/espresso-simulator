@@ -9,11 +9,11 @@
   color-scheme: light dark;
   --bg:#ffffff; --bg-neutral:#f1f1ef; --text-primary:#1a1a1a; --text-secondary:#666666; --text-muted:#878787;
   --border:rgba(11,11,11,.14); --text-success:#0b7a2a; --text-warning:#a15c00; --grid:#e7e7e7; --accent:#257de0;
-  --radius:8px;
+  --radius:8px; --track:#dcdcd8; --opt:rgba(0,184,148,.6);
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#191919; --bg-neutral:#262626; --text-primary:#efefef; --text-secondary:#9c9c9c; --text-muted:#878787;
-    --border:rgba(255,255,255,.16); --text-success:#0aac23; --text-warning:#f2a600; --grid:#303030; --accent:#338ced; }
+    --track:#3a3a3a; --opt:rgba(0,184,148,.65); --border:rgba(255,255,255,.16); --text-success:#0aac23; --text-warning:#f2a600; --grid:#303030; --accent:#338ced; }
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text-primary);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -39,7 +39,15 @@ dialog p b{color:var(--text-primary);font-weight:500}
 .row{display:grid;grid-template-columns:130px minmax(0,1fr) 100px;align-items:center;gap:12px;margin:0 0 10px}
 .row label{font-size:14px;color:var(--text-secondary)}
 .row span{font-size:14px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=range]{width:100%;height:20px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;--lo:0;--hi:0;
+  --a:calc(8px + (100% - 16px) * var(--lo));--b:calc(8px + (100% - 16px) * var(--hi))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--track) 0,var(--track) var(--a),var(--opt) var(--a),var(--opt) var(--b),var(--track) var(--b),var(--track) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--track) 0,var(--track) var(--a),var(--opt) var(--a),var(--opt) var(--b),var(--track) var(--b),var(--track) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);box-shadow:0 0 0 .5px var(--border);margin-top:-5px}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);box-shadow:0 0 0 .5px var(--border)}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.optkey{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);margin:0 0 1rem}
+.optkey i{width:18px;height:6px;border-radius:3px;background:var(--opt);display:inline-block}
 select,input[type=number]{font:inherit;font-size:14px;padding:6px 8px;border-radius:var(--radius);border:.5px solid var(--border);background:var(--bg);color:var(--text-primary);width:100%}
 button{font:inherit;font-size:14px;padding:6px 12px;border-radius:var(--radius);border:.5px solid var(--border);background:transparent;color:var(--text-primary);cursor:pointer}
 button:hover{background:var(--bg-neutral)}
@@ -91,6 +99,8 @@ details .body ul{margin:.3rem 0;padding-left:1.2rem}
 <div id="sliders"></div>
 <div class="row"><label for="r" data-i18n="roast"></label><input type="range" id="r" min="1" max="5" step="1" value="3"><span id="r-o"></span></div>
 <div class="row"><label for="b" data-i18n="beans"></label><select id="b"><option value="1.2" data-i18n="b_ara"></option><option value="1.6" data-i18n="b_bl"></option><option value="2.2" data-i18n="b_rob"></option></select><span id="b-o"></span></div>
+
+<p class="optkey"><i></i><span data-i18n="opt_hint"></span></p>
 
 <div class="uneven">
 <label class="chk"><input type="checkbox" id="u"><span><span data-i18n="u_title"></span><br><span class="small" data-i18n="u_sub"></span></span></label>
@@ -152,6 +162,8 @@ details .body ul{margin:.3rem 0;padding-left:1.2rem}
 <span data-i18n="s_ey"></span><input type="number" id="z-eylo" step="0.5"><input type="number" id="z-eyhi" step="0.5"><span></span>
 <span>TDS (%)</span><input type="number" id="z-tdslo" step="0.5"><input type="number" id="z-tdshi" step="0.5"><span></span>
 </div>
+<p style="margin-top:1rem" data-i18n-html="s_opt"></p>
+<div class="set-grid" id="opt-grid"></div>
 <div class="set-actions"><button type="button" id="reset" data-i18n="s_reset"></button></div>
 </dialog>
 
@@ -183,7 +195,7 @@ lg_zone:'Ideal zone',lg_shot:'Your shot (average)',lg_ratio:'Ratio line',lg_unev
 ax_x:'Extraction yield (%)',ax_y:'TDS (%)',
 z_us:'Under-extracted + strong',z_os:'Over-extracted + strong',z_uw:'Under-extracted + weak',z_ow:'Over-extracted + weak',
 t_acid:'Acidity',t_sweet:'Sweetness',t_bitter:'Bitterness',t_body:'Body',
-h_settings:'Settings',s_close:'Close',
+h_settings:'Settings',s_close:'Close',opt_hint:'The green band on a slider marks the optimal range.',s_opt:'<b>Optimal ranges</b> (green bands on the sliders)',s_ratio:'Ratio (1:x)',
 s_intro:'Adjust the slider ranges to fit your machine and grinder. Saved in this browser. The grind scale is generic: 1 is the finest, higher is coarser.',
 s_min:'Min',s_max:'Max',s_step:'Step',s_zone:'<b>Target zone</b> (the green one on the chart)',s_ey:'EY (%)',s_reset:'Reset settings',
 h_basics:'The basics',
@@ -229,7 +241,7 @@ lg_zone:'Zona ideală',lg_shot:'Shotul tău (media)',lg_ratio:'Linia raportului'
 ax_x:'Randament extracție (%)',ax_y:'TDS (%)',
 z_us:'Subextras + tare',z_os:'Supraextras + tare',z_uw:'Subextras + slab',z_ow:'Supraextras + slab',
 t_acid:'Aciditate',t_sweet:'Dulceață',t_bitter:'Amăreală',t_body:'Corp',
-h_settings:'Setări',s_close:'Închide',
+h_settings:'Setări',s_close:'Închide',opt_hint:'Banda verde de pe un slider marchează intervalul optim.',s_opt:'<b>Intervale optime</b> (benzile verzi de pe slidere)',s_ratio:'Raport (1:x)',
 s_intro:'Ajustează intervalele sliderelor ca să se potrivească cu aparatul și râșnița ta. Se salvează în acest browser. Scara de măcinare e generică: 1 e cel mai fin, cu cât crește, cu atât e mai grosier.',
 s_min:'Min',s_max:'Max',s_step:'Pas',s_zone:'<b>Zona țintă</b> (cea verde de pe diagramă)',s_ey:'EY (%)',s_reset:'Resetează setările',
 h_basics:'Explicații de bază',
@@ -267,6 +279,8 @@ const DEF_PARAMS=[
  {id:'g',unit:'',min:1,max:30,step:1,val:15,dec:0}
 ];
 const DEF_ZONE={eyLo:18,eyHi:22,tdsLo:8,tdsHi:12};
+const DEF_OPT={s:{lo:25,hi:30},d:{lo:16,hi:20},ratio:{lo:1.5,hi:2.5},temp:[{lo:95,hi:97},{lo:94,hi:96},{lo:92,hi:94},{lo:89,hi:91},{lo:86,hi:88}]};
+let OPT=JSON.parse(JSON.stringify(DEF_OPT));
 const KEY='espresso-sim-v2', LKEY='espresso-lang';
 let PARAMS=JSON.parse(JSON.stringify(DEF_PARAMS)), ZN={...DEF_ZONE};
 const P={};
@@ -279,6 +293,9 @@ function load(){
     PARAMS.forEach(p=>{const l=s.limits&&s.limits[p.id];if(l&&l.max>l.min&&l.step>0){p.min=l.min;p.max=l.max;p.step=l.step;p.val=Math.min(Math.max(p.val,l.min),l.max);}});
     PARAMS.forEach(p=>{const x=s.vals&&s.vals[p.id];if(typeof x==='number'&&isFinite(x))p.val=Math.min(Math.max(x,p.min),p.max);});
     if(s.zone&&s.zone.eyHi>s.zone.eyLo&&s.zone.tdsHi>s.zone.tdsLo)ZN={...ZN,...s.zone};
+    const okR=r=>r&&isFinite(r.lo)&&isFinite(r.hi)&&r.hi>r.lo;
+    if(s.opt){['s','d','ratio'].forEach(k=>{if(okR(s.opt[k]))OPT[k]={lo:s.opt[k].lo,hi:s.opt[k].hi};});
+      if(Array.isArray(s.opt.temp)&&s.opt.temp.length===5&&s.opt.temp.every(okR))OPT.temp=s.opt.temp.map(r=>({lo:r.lo,hi:r.hi}));}
   }catch(e){}
 }
 function applyExtras(){
@@ -293,7 +310,7 @@ function save(){
     const limits={},vals={};
     PARAMS.forEach(p=>{limits[p.id]={min:p.min,max:p.max,step:p.step};const el=$(p.id);if(el)vals[p.id]=+el.value;});
     const extra={r:+$('r').value,b:$('b').value,sev:+$('sev').value,u:$('u').checked};
-    localStorage.setItem(KEY,JSON.stringify({limits,zone:ZN,vals,extra}));
+    localStorage.setItem(KEY,JSON.stringify({limits,zone:ZN,vals,extra,opt:OPT}));
   }catch(e){}
 }
 function buildSliders(){
@@ -323,6 +340,19 @@ function buildSettings(){
     if(!(p.max>p.min)||!(p.step>0)){Object.assign(p,prev);i.value=prev[i.dataset.k];return;}
     save();buildSliders();upd();
   }));
+  const og=$('opt-grid');
+  og.innerHTML=`<span></span><span class="h">${t('s_min')}</span><span class="h">${t('s_max')}</span><span></span>`;
+  const optRows=[['s',t('p_s'),OPT.s],['d',t('p_d'),OPT.d],['ratio',t('s_ratio'),OPT.ratio]];
+  t('roasts').forEach((rn,i)=>optRows.push(['temp'+i,t('p_t')+' · '+rn,OPT.temp[i]]));
+  optRows.forEach(([k,label,r])=>og.insertAdjacentHTML('beforeend',`<span>${label}</span><input type="number" data-opt="${k}" data-k="lo" value="${r.lo}" step="any"><input type="number" data-opt="${k}" data-k="hi" value="${r.hi}" step="any"><span></span>`));
+  og.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{
+    const k=i.dataset.opt,x=parseFloat(i.value);
+    const r=k.startsWith('temp')?OPT.temp[+k.slice(4)]:OPT[k];
+    if(!isFinite(x)){i.value=r[i.dataset.k];return;}
+    const n={...r,[i.dataset.k]:x};
+    if(!(n.hi>n.lo)){i.value=r[i.dataset.k];return;}
+    r[i.dataset.k]=x;save();upd();
+  }));
   [['z-eylo','eyLo'],['z-eyhi','eyHi'],['z-tdslo','tdsLo'],['z-tdshi','tdsHi']].forEach(([id,k])=>{
     const el=$(id);el.value=ZN[k];
     el.onchange=()=>{
@@ -334,7 +364,7 @@ function buildSettings(){
   });
 }
 $('reset').addEventListener('click',()=>{
-  PARAMS=JSON.parse(JSON.stringify(DEF_PARAMS));ZN={...DEF_ZONE};
+  PARAMS=JSON.parse(JSON.stringify(DEF_PARAMS));ZN={...DEF_ZONE};OPT=JSON.parse(JSON.stringify(DEF_OPT));
   try{localStorage.removeItem(KEY)}catch(e){}
   SAVED=null;$('sliders').innerHTML='';$('r').value=3;$('b').value='1.2';$('sev').value=2;$('u').checked=false;
   buildSliders();buildSettings();upd();
@@ -392,6 +422,14 @@ function upd(){
   PARAMS.forEach(p=>{
     const val=+$(p.id).value;
     $(p.id+'-o').textContent=(p.id==='g'?val+' '+grindN(val,p):val.toFixed(p.dec)+p.unit);
+  });
+  const optRange=id=>id==='s'?OPT.s:id==='d'?OPT.d:id==='o'?{lo:OPT.ratio.lo*v.D,hi:OPT.ratio.hi*v.D}:id==='t'?OPT.temp[v.R-1]:null;
+  PARAMS.forEach(p=>{
+    const el=$(p.id),rg=optRange(p.id),lab=$(p.id+'-o');
+    if(!rg){el.style.removeProperty('--lo');el.style.removeProperty('--hi');lab.style.color='';return;}
+    const f=x=>Math.max(0,Math.min(1,(x-p.min)/(p.max-p.min)));
+    el.style.setProperty('--lo',f(rg.lo));el.style.setProperty('--hi',f(rg.hi));
+    const val=+el.value;lab.style.color=(val>=rg.lo-1e-9&&val<=rg.hi+1e-9)?'var(--text-success)':'';
   });
   $('r-o').textContent=t('roasts')[v.R-1];$('b-o').textContent=v.B.toFixed(1)+t('caf_unit');
   $('sev-row').style.display=v.uneven?'grid':'none';$('sev-o').textContent=t('sevs')[v.sev-1];
