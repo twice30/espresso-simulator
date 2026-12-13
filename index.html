@@ -496,13 +496,14 @@ function loadStats(){
   sc.async=true;sc.src='//gc.zgo.at/count.js';sc.dataset.goatcounter='https://'+GC_CODE+'.goatcounter.com/count';
   document.head.appendChild(sc);
   const d=new Date(),pad=n=>String(n).padStart(2,'0');
-  const today=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const first=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';
   const base='https://'+GC_CODE+'.goatcounter.com/counter/TOTAL.json';
-  const get=q=>fetch(base+q).then(r=>r.ok?r.json():Promise.reject()).then(j=>String(j.count));
-  Promise.all([get('?start='+first+'&end='+today),get('')]).then(([m,a])=>{
-    $('st-month').textContent=m;$('st-all').textContent=a;$('stats').hidden=false;
-  }).catch(()=>{});
+  const show=(id,q)=>fetch(base+q)
+    .then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+    .then(j=>{if(j&&j.count!==undefined){$(id).textContent=String(j.count);$('stats').hidden=false;}})
+    .catch(e=>console.warn('Visitor stats unavailable ('+(q||'all time')+'):',e&&e.message||e));
+  show('st-month','?start='+first);
+  show('st-all','');
 }
 try{const l=localStorage.getItem(LKEY);if(l==='ro'||l==='en')LANG=l;}catch(e){}
 load();applyStatic();buildSliders();applyExtras();buildSettings();upd();loadStats();
