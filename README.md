@@ -19,16 +19,6 @@ Runs entirely in the browser, with nothing to install: https://twice30.github.io
 
 Make a shot, note the parameters, enter them in the simulator to see what to expect, then compare with the taste. Change one thing at a time.
 
-## Visitor statistics
-
-The page can show how many people visited this month and in total. It uses [GoatCounter](https://www.goatcounter.com), which is free for non-commercial use and sets no cookies.
-
-1. Create a GoatCounter site and note its code, for example `espresso` for `https://espresso.goatcounter.com`.
-2. In the GoatCounter site settings, enable "Allow adding visitor counts on your website".
-3. Set `GC_CODE` near the top of the script in `index.html` to your code and push.
-
-While `GC_CODE` is empty, nothing is loaded and the statistics section stays hidden.
-
 ## Notes
 
 The model is simplified and the values are approximate. The trends are realistic, the exact numbers depend on your beans, machine and grinder. The grind scale is generic: 1 is the finest, higher is coarser, so set the range to match your grinder.
